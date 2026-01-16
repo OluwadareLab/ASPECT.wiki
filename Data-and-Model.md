@@ -68,3 +68,8 @@ models/
     └── DB2_balanced_three_class_from_multiclass/
         └── best_model/
 ```
+## 🛠️ Notes
+
+* All `.txt` files should be plain text with only nucleotide characters (`A`, `C`, `G`, `T`).
+* Sequence length should be exactly 1024 characters.
+* Do not place unrelated files.

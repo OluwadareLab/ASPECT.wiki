@@ -18,7 +18,7 @@ Download and extract `ASPECT_Files.zip` to obtain:
 ---
 
 ## 📁 Data Structure
-
+```
 data/
 └── balanced_binary_datasets/
     ├── alt_three_vs_alt_five/
@@ -67,3 +67,4 @@ models/
 └── three_class_models/
     └── DB2_balanced_three_class_from_multiclass/
         └── best_model/
+```

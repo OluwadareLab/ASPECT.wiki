@@ -4,8 +4,26 @@ ASPECT is a DNABERT-2–based framework for sequence-level classification of alt
 For Binary Classification: 
 ![Figure1](https://github.com/user-attachments/assets/8b9dac19-0aac-452e-95c0-5ef9ae3f09c0)
 
-For Multi-Class Classification:
-![Figure1](https://github.com/user-attachments/assets/a94136d6-1512-4a66-b05a-465b60ad1169)
+### 📌 Quick Links
+- [Setup Guide](./Setup-Guide)
+- [Script Usage](./Script-Usage)
+- [Data & Model Download](./Data-and-Models)
+- [Docker Environment](./Docker-Environment)
+- [Results & Interpretation](./Results-and-Interpretation)
+- [FAQ](./FAQ)
 
+### 🔍 About the Project  
+ASPECT advances alternative splicing event classification using:
+- Transformer-based sequence modeling (DNABERT-2) to capture long-range regulatory signals  
+- BPE tokenization for scalable and information-preserving DNA encoding  
+- Hierarchical binary refinement to improve multi-class splicing event discrimination  
+
+See the [README](https://github.com/OluwadareLab/ASPECT/blob/main/README.md) for complete documentation.
+
+For reproducible research, use our Zenodo archive: [https://doi.org/10.5281/zenodo.15538290](https://doi.org/10.5281/zenodo.1553829xyt0)
+
+---
+
+Maintained by the Bioinformatics Lab @ UNT.
 
 

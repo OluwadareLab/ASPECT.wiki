@@ -147,7 +147,7 @@ Generates `event_counts_side_by_side.png` comparing three-class vs hierarchical 
 
 If you use ASPECT in your research, please cite our repository:
 
-**Zenodo DOI**: [https://doi.org/10.5281/zenodo.15538290](https://doi.org/10.5281/zenodo.15538290tyty)
+**Zenodo DOI**: [https://doi.org/10.5281/zenodo.18272796](https://doi.org/10.5281/zenodo.18272796)
 
 ---
 If any script fails to run, verify that the data/model paths are correctly replaced and that you are running the command from within the Docker container.

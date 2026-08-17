@@ -25,123 +25,151 @@ This page documents all runnable scripts in the `SpliceRead` repository along wi
 **Check status:** `./run_training_docker.sh status`  
 **Stop training:** `./run_training_docker.sh stop`
 
+### Step 7: Train Hierarchical Cascade Models
 
-#### Testing Three-Class Model
-**From project root** (where `binary_model_training/` exists):
+Trains the full model set for all five events:
+
+1. root **5-class** model
+2. all **4-class** subset models
+3. all **3-class** subset models
+4. all **2-class (binary)** subset models
+
 ```bash
-docker run --rm --gpus device=<gpu_id> \
+docker run --rm --gpus all \
   -v $(pwd):/app \
-  -w /app/binary_model_training \
+  -w /app \
+  -e DATA_DIR=/app/cancer_derived_data \
+  -e MODELS_DIR=/app/cancer_models \
+  -e USE_OPTUNA=True \
+  -e OPTUNA_TRIALS=15 \
+  -e USE_CLASS_WEIGHTS=True \
+  -e OPTUNA_TARGET_METRIC=auto \
+  -e MODEL_MAX_LENGTH=256 \
+  -e TRAIN_BS=32 \
+  -e EVAL_BS=32 \
+  -e USE_WANDB=False \
   aspect-gpu \
-  python3 test_model.py \
-    --model_path <model_path> \
-    --test_data_path <test_data_path> \
-    --output_dir <output_dir> \
-    --batch_size <batch_size>
+  bash training/train_all_cascade_models.sh
 ```
-**Required Parameters:**
-- `--model_path`: Path to trained model (e.g., `result_13/DB2_alt_three_vs_alt_five/best_model`)
-- `--test_data_path`: Path to test CSV (e.g., `../data_preprocessing/balanced_binary_datasets/alt_three_vs_alt_five/test.csv`)
 
-**Optional Parameters:**
-- `--output_dir`: Output directory (default: `./test_results`)
-- `--batch_size`: Batch size (default: `32`)
+**Example (GPU 0, 20 Optuna trials):**
 
-**Example:**
 ```bash
-docker run --rm --gpus device=0 \
+docker run --rm --gpus '"device=0"' \
   -v $(pwd):/app \
-  -w /app/binary_model_training \
+  -w /app \
+  -e DATA_DIR=/app/cancer_derived_data \
+  -e MODELS_DIR=/app/cancer_models \
+  -e OPTUNA_TRIALS=20 \
+  -e USE_CLASS_WEIGHTS=True \
+  -e USE_WANDB=False \
   aspect-gpu \
-  python3 test_model.py \
-    --model_path result_13/DB2_alt_three_vs_alt_five/best_model \
-    --test_data_path ../data_preprocessing/balanced_binary_datasets/alt_three_vs_alt_five/test.csv \
-    --output_dir ./test_results
+  bash training/train_all_cascade_models.sh
 ```
 
-**Output:** Generates confusion matrix, ROC curve, classification report, and metrics JSON.
-
-
-
-### Step 2: Three-Class Model Training
-
-  **Start training:** `./run_training_docker.sh start`  
-  **Configure data path:** Edit line **163** in `run_training_docker.sh` → set `DATASET_PATH`  
-  **Configure output directory:** Edit line **27** in `run_training_docker.sh` → set `RESULTS_DIR`  
-  **GPU selection:** `./run_training_docker.sh start -g 1` (default: GPU 0)  
-  **Number of trials:** `./run_training_docker.sh start -t 30` (default: 20)  
-  **Combine options:** `./run_training_docker.sh start -g 1 -t 30`  
-  **Monitor:** `./run_training_docker.sh logs` | **Status:** `./run_training_docker.sh status` | **Stop:** `./run_training_docker.sh stop`  
-  **Results location:** `RESULTS_DIR/DB2_{dataset_name}/` (contains `best_model/`, `model_output/`, `logs/`, and evaluation files)
-
-  #### Testing Three-Class Model
-
-  **From project root** (where `three_class_model_training/` exists):
-```bash
-docker run --gpus device=0 --rm \
-    -v $(pwd):/app \
-    -w /app/three_class_model_training \
-    aspect-gpu \
-    python3 test_model.py \
-        --model_path <path_to_model>/best_model \
-        --test_data_path <path_to_test.csv> \
-        --output_dir ./test_results
-```
-**Example** (from project root):
-```bash
-docker run --gpus device=0 --rm \
-    -v $(pwd):/app \
-    -w /app/three_class_model_training \
-    aspect-gpu \
-    python3 test_model.py \
-        --model_path result_sample_2/DB2_balanced_three_class_from_multiclass/best_model \
-        --test_data_path ../data_preprocessing/balanced_three_class_datasets/cassette_alt_three_alt_five/test.csv \
-        --output_dir ./test_results
-```
-
-### Step 3: Hierarchical ASPECT Pipeline
-A cascaded classification pipeline for alternative splicing event prediction (cassette, alt_three, alt_five).
-
-#### Docker
-```bash
-docker run --rm --gpus all -v $(pwd):/app -w /app/three_class_pipeline aspect-gpu python run_all_tests.py /path/to/your/data.csv
-```
-#### Local
-```bash
-# Run full pipeline with custom data
-python run_all_tests.py /path/to/your/data.csv
-```
-
-#### Configuration
-
-##### A. Three-Class Model Path
-**File**: `three_class_test.py` (line ~105)
-```python
-model_path = "../three_class_model_training/result_11/DB2_balanced_three_class_from_multiclass/best_model"
-```
-
-##### B. Binary Model Paths
-**File**: `binary_class_test.py` (lines ~100-104)
-```python
-binary_model_overrides = {
-    tuple(sorted(["cassette", "alt_three"])): "../binary_model_training/result_8/DB2_cassette_vs_alt_three/best_model",
-    tuple(sorted(["cassette", "alt_five"])): "../binary_model_training/result_8/DB2_cassette_vs_alt_five/best_model",
-    tuple(sorted(["alt_three", "alt_five"])): "../binary_model_training/result_13/DB2_alt_three_vs_alt_five/best_model",
-}
-```
-##### Output
-
-Results saved in: `./test_result_{dataset_name}_{timestamp}/`
-- `result_three_class/predictions_with_probabilities.csv` - Three-class predictions
-- `result_binary_class/predictions_with_probabilities.csv` - Final hierarchical predictions
-
-##### Visualization
+**Train one model only:**
 
 ```bash
-python plot_cascaded_results.py --input-dir ./test_result_{dataset_name}_{timestamp}
+docker run --rm --gpus all \
+  -v $(pwd):/app \
+  -w /app \
+  -e RESULTS_DIR=/app/cancer_models/multi_class_datasets \
+  aspect-gpu \
+  python training/train_classifier.py \
+    --data_path /app/cancer_derived_data/multi_class_datasets \
+    --use_optuna True \
+    --optuna_trials 15 \
+    --use_class_weights True \
+    --model_max_length 256 \
+    --per_device_train_batch_size 32 \
+    --per_device_eval_batch_size 32 \
+    --use_wandb False
 ```
 
-Generates `event_counts_side_by_side.png` comparing three-class vs hierarchical pipeline performance.
+Checkpoints are written under `cancer_models/`. Existing `best_model/` directories are skipped.
+
+---
+
+### Step 7: Hierarchical Inference
+
+Input CSV columns:
+
+| Column | Required | Description |
+|--------|----------|-------------|
+| `sequence` | yes | DNA sequence |
+| `splice_type` | no | Ground truth (`AA/AD/ES/ME/RI`) for metrics |
+
+**Internal test split (using Zenodo data + models):**
+
+```bash
+docker run --rm --gpus all \
+  -v $(pwd):/app \
+  -w /app \
+  aspect-gpu \
+  python inference/hierarchical_cascade.py \
+    --input-csv /app/cancer_derived_data/multi_class_datasets/test.csv \
+    --models-root /app/cancer_models \
+    --training-runs-retrain none \
+    --out-dir /app/results/internal_test \
+    --write-metrics \
+    --device cuda
+```
+
+**Holdout / custom CSV:**
+
+```bash
+docker run --rm --gpus all \
+  -v $(pwd):/app \
+  -w /app \
+  aspect-gpu \
+  python inference/hierarchical_cascade.py \
+    --input-csv /app/cancer_derived_data/holdout_BRCA.csv \
+    --models-root /app/cancer_models \
+    --training-runs-retrain none \
+    --out-dir /app/results/holdout_BRCA \
+    --write-metrics \
+    --device cuda
+```
+
+**Default thresholds:**
+
+| Stage | Probability (`τ`) | Normalized entropy (`η`) |
+|-------|-------------------|--------------------------|
+| 5-class | 0.90 | 0.10 |
+| 4-class | 0.90 | 0.18 |
+| 3-class | 0.86 | 0.16 |
+| 2-class | 0.78 | 0.14 |
+
+Shared margin (`δ`): **0.65**
+
+**Output:**
+
+```text
+results/<run>/
+├── hierarchical_predictions.csv
+├── hierarchical_predictions.jsonl
+├── summary.json
+├── metrics_summary.json
+├── classification_report_stage5.csv
+├── classification_report_final.csv
+├── confusion_matrix_stage5.png
+└── confusion_matrix_final.png
+```
+
+---
+
+### Step 8: Evaluate Predictions
+
+```bash
+docker run --rm \
+  -v $(pwd):/app \
+  -w /app \
+  aspect-gpu \
+  python inference/evaluate_predictions.py \
+    --run-dir /app/results/internal_test
+```
+
+---
 
 ## Citation
 

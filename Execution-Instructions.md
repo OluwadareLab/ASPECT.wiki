@@ -25,7 +25,7 @@ This page documents all runnable scripts in the `SpliceRead` repository along wi
 **Check status:** `./run_training_docker.sh status`  
 **Stop training:** `./run_training_docker.sh stop`
 
-### Step 7: Train Hierarchical Cascade Models
+### Step 2: Train Hierarchical Cascade Models
 
 Trains the full model set for all five events:
 
@@ -90,7 +90,7 @@ Checkpoints are written under `cancer_models/`. Existing `best_model/` directori
 
 ---
 
-### Step 7: Hierarchical Inference
+### Step 3: Hierarchical Inference
 
 Input CSV columns:
 
@@ -158,7 +158,7 @@ results/<run>/
 
 ---
 
-### Step 8: Evaluate Predictions
+### Step 4: Evaluate Predictions
 
 ```bash
 docker run --rm \

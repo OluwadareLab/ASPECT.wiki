@@ -4,6 +4,9 @@ ASPECT is a DNABERT-2–based framework for sequence-level classification of alt
 For Binary Classification: 
 ![Figure1](https://github.com/user-attachments/assets/8b9dac19-0aac-452e-95c0-5ef9ae3f09c0)
 
+For Multi-class: Hierarchical ASPECT Pipeline
+<img width="8732" height="3000" alt="Figure_4" src="https://github.com/user-attachments/assets/9124990c-1f3b-432a-8451-e9f9f4edd3a0" />
+
 ### 📌 Quick Links
 - [Setup Guide](./Setup-Guide)
 - [Script Usage](./Script-Usage)
